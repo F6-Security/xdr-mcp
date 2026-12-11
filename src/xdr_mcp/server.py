@@ -305,8 +305,10 @@ QUERY_DESCRIPTION = (
     "value outside the accepted set returns zero results rather than an error. "
     "Time filtering uses fields from xdr_get_mapping, typically timestamp, with relative "
     "(timestamp >= now-1d, now-6h) or absolute values "
-    '(timestamp >= "2024-01-01T00:00:00.000+03:00"). The calendar-rounding forms now/d, now/w and '
-    "now/M return nothing, so use now-1d and the like. Note that timestamp is a search field: the "
+    '(timestamp >= "2024-01-01T00:00:00.000+03:00"). Calendar rounding works only in double '
+    'quotes: timestamp >= "now/d", "now/w" or "now/M"; unquoted, now/d and the like return nothing. '
+    "A date after : must match exactly, so timestamp : \"now-1d\" finds nothing; compare with >= "
+    "and <. Note that timestamp is a search field: the "
     "ordering parameter takes an entirely different set of names. "
     'For the "applications" section, filter by asset, e.g. (asset: "<machine_id>"). '
     'The "application_versions" section returns per-asset software version records. '

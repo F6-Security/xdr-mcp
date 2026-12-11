@@ -87,7 +87,7 @@ container — `docker run -i --rm -e XDR_BASE_URL -e XDR_API_KEY ghcr.io/f6-secu
 ```
 alerts        severity : "critical" AND resolved : "false"
 alerts        timestamp >= now-1d AND NOT false_positive : "true"
-incidents     closed : "false" AND timestamp >= now-30d
+incidents     actual : "true" AND timestamp >= now-30d
 emails        is_blocked : "true" AND timestamp >= now-1d
 assets        edr_active : "true"
 applications  vendor : "Microsoft Corporation"
@@ -96,7 +96,10 @@ audit         success : "false" AND timestamp >= now-7d
 
 Conditions combine with `AND`, `OR`, `NOT` and group with parentheses. Time
 filtering usually uses the `timestamp` field, with relative (`now-1d`, `now-6h`)
-or absolute values. `xdr_get_mapping` lists the fields a section accepts;
+or absolute values. Rounding to the day, week or month needs double quotes:
+`timestamp >= "now/d"` works, unquoted `now/d` finds nothing. A date after `:`
+must match exactly, so use `>=` and `<` for ranges.
+`xdr_get_mapping` lists the fields a section accepts;
 `application_versions` uses `first_seen` and `last_seen` for dates.
 
 A string value may contain `*` in any position: `name : "VDI-5*"`,

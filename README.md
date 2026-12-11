@@ -87,7 +87,7 @@ claude mcp add xdr \
 ```
 alerts        severity : "critical" AND resolved : "false"
 alerts        timestamp >= now-1d AND NOT false_positive : "true"
-incidents     closed : "false" AND timestamp >= now-30d
+incidents     actual : "true" AND timestamp >= now-30d
 emails        is_blocked : "true" AND timestamp >= now-1d
 assets        edr_active : "true"
 applications  vendor : "Microsoft Corporation"
@@ -96,6 +96,9 @@ audit         success : "false" AND timestamp >= now-7d
 
 Условия объединяются через `AND`, `OR`, `NOT` и группируются скобками. Время —
 обычно поле `timestamp`, относительное (`now-1d`, `now-6h`) или абсолютное.
+Округление до суток, недели или месяца пишут в кавычках: `timestamp >= "now/d"`,
+без них `now/d` ничего не находит. Дата после `:` ищет точное совпадение,
+поэтому для интервалов нужны `>=` и `<`.
 Какие поля доступны в секции, покажет `xdr_get_mapping`; в `application_versions`
 для дат используются `first_seen` и `last_seen`.
 

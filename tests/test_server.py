@@ -502,11 +502,20 @@ class TestToolDeclarations(unittest.TestCase):
     def test_query_description_does_not_teach_values_that_return_nothing(self):
         # Both were wrong in the shipped description and fail silently against the
         # API: severity has no "high"/"medium", and the calendar-rounding forms
-        # come back empty. Verified against a live installation.
+        # come back empty unless quoted. Verified against a live installation.
         self.assertIn('severity : "critical"', server.QUERY_DESCRIPTION)
         self.assertNotIn('severity : "high"', server.QUERY_DESCRIPTION)
         self.assertNotIn("now/d (today)", server.QUERY_DESCRIPTION)
         self.assertIn("now-1d", server.QUERY_DESCRIPTION)
+
+    def test_query_description_quotes_calendar_rounding(self):
+        # timestamp >= now/d comes back empty, timestamp >= "now/d" finds the
+        # day's records, and a date after ":" is an exact match that finds none.
+        # Verified against a live installation.
+        self.assertIn('timestamp >= "now/d"', server.QUERY_DESCRIPTION)
+        self.assertIn("unquoted", server.QUERY_DESCRIPTION)
+        self.assertIn("must match exactly", server.QUERY_DESCRIPTION)
+        self.assertNotIn("now/M return nothing", server.QUERY_DESCRIPTION)
 
     def test_matcher_schema_is_closed(self):
         s = load_server(XDR_ALLOW_WRITE="1")
