@@ -267,6 +267,15 @@ class TestGetSection(unittest.TestCase):
         alerts = server.get_section("alerts")
         self.assertEqual(alerts["countPath"], alerts["path"])
 
+    def test_no_section_uses_the_deprecated_v1_paths(self):
+        # v1/alerts and v1/incidents are deprecated, and their rows lack ioc,
+        # status, assignee and the rest, so the model would not see them.
+        for name in server.ALL_SECTIONS:
+            section = server.get_section(name)
+            with self.subTest(section=name):
+                self.assertFalse(section["path"].startswith("v1/"))
+                self.assertFalse(section["countPath"].startswith("v1/"))
+
 
 class TestBuildPagingOffset(unittest.TestCase):
     """The nine Elastic-backed sections page by offset."""
@@ -543,7 +552,11 @@ class TestToolDispatch(unittest.TestCase):
         request, _ = self.call(
             "xdr_search", {"section": "alerts", "query": "a", "page_size": 25, "offset": 50}
         )
-        self.assertEqual(request.await_args.args[1], "/api/v1/alerts/check/?page_size=25&offset=50")
+        self.assertEqual(request.await_args.args[1], "/api/alerts/check/?page_size=25&offset=50")
+
+    def test_search_of_incidents(self):
+        request, _ = self.call("xdr_search", {"section": "incidents", "query": 'actual : "true"'})
+        request.assert_awaited_once_with("POST", "/api/incidents/check/", {"search": 'actual : "true"'})
 
     def test_an_empty_query_lists_the_section(self):
         # check/ is the list endpoint with the search taken from the body, so an
@@ -565,11 +578,11 @@ class TestToolDispatch(unittest.TestCase):
 
     def test_count_without_query_is_a_get(self):
         request, _ = self.call("xdr_count", {"section": "alerts"})
-        request.assert_awaited_once_with("GET", "/api/v1/alerts/count/")
+        request.assert_awaited_once_with("GET", "/api/alerts/count/")
 
     def test_count_with_query_is_a_post(self):
         request, _ = self.call("xdr_count", {"section": "alerts", "query": "sev"})
-        request.assert_awaited_once_with("POST", "/api/v1/alerts/count/", {"search": "sev"})
+        request.assert_awaited_once_with("POST", "/api/alerts/count/", {"search": "sev"})
 
     def test_suggestions(self):
         request, _ = self.call(
