@@ -202,12 +202,16 @@ def as_int(name: str, value: Any, minimum: int, maximum: int | None = None) -> i
 # spelled out. "paging" marks the sections whose API pages by 1-based page number
 # ("cursor") instead of "offset". "basename" is set only where matchers apply.
 SECTIONS: dict[str, dict[str, Any]] = {
+    # Not v1/alerts and v1/incidents: the platform marks those deprecated, and
+    # their rows lack ioc, reports, status, assignee and units (alerts) and
+    # target.machine_id (incidents). Search, count, mapping and filters behave
+    # the same on both.
     "alerts": {
-        "path": "v1/alerts", "countPath": "v1/alerts", "basename": "alert",
+        "path": "alerts", "countPath": "alerts", "basename": "alert",
         "ordering": ("created_at", "last_event", "last_updated", "severity"),
     },
     "incidents": {
-        "path": "v1/incidents", "countPath": "v1/incidents",
+        "path": "incidents", "countPath": "incidents",
         "ordering": ("created_at", "updated_at"),
     },
     "emails": {
@@ -301,8 +305,10 @@ QUERY_DESCRIPTION = (
     "value outside the accepted set returns zero results rather than an error. "
     "Time filtering uses fields from xdr_get_mapping, typically timestamp, with relative "
     "(timestamp >= now-1d, now-6h) or absolute values "
-    '(timestamp >= "2024-01-01T00:00:00.000+03:00"). The calendar-rounding forms now/d, now/w and '
-    "now/M return nothing, so use now-1d and the like. Note that timestamp is a search field: the "
+    '(timestamp >= "2024-01-01T00:00:00.000+03:00"). Calendar rounding works only in double '
+    'quotes: timestamp >= "now/d", "now/w" or "now/M"; unquoted, now/d and the like return nothing. '
+    "A date after : must match exactly, so timestamp : \"now-1d\" finds nothing; compare with >= "
+    "and <. Note that timestamp is a search field: the "
     "ordering parameter takes an entirely different set of names. "
     'For the "applications" section, filter by asset, e.g. (asset: "<machine_id>"). '
     'The "application_versions" section returns per-asset software version records. '
